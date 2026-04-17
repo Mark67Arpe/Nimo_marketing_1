@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIMO Company — AI Workshop 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #FF6D00;
+      --blue: #202951;
+      --light: #F5F5F5;
+      --orange-tint: #FFF3E8;
+      --green: #1D9E75;
+      --text: #202951;
+      --text-muted: #5a6080;
+      --border: #e0e0e8;
+      --bg: #ffffff;
+      --surface: #f7f7fb;
+    }
+    body {
+      font-family: 'Raleway', sans-serif;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .header {
+      padding-bottom: 1.25rem;
+      border-bottom: 3px solid var(--orange);
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; color: var(--blue); }
+    .header p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: 'Raleway', sans-serif;
+      font-size: 12px; font-weight: 600;
+      padding: 6px 14px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #b0b0c0; color: var(--text); }
+    .tab-btn.active-all { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tab-btn.active-exercise { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .tab-btn.active-usecase { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tab-btn.active-reference { background: var(--green); color: #fff; border-color: var(--green); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      border-radius: 12px;
+      padding: 1rem 1.125rem;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-color: #c0c0d0; }
+    .card.hidden { display: none; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-label { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 9px; border-radius: 20px; }
+    .card-time { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .card h2 { font-size: 14px; font-weight: 600; color: var(--blue); margin-bottom: 5px; }
+    .card p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .tag-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); color: var(--text-muted); }
+    .detail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.25rem;
+      display: none;
+      animation: slideIn 0.18s ease;
+    }
+    .detail.show { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .detail h3 { font-size: 16px; font-weight: 700; }
+    .close-btn {
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      padding: 3px 12px; font-size: 12px; cursor: pointer; color: var(--text-muted);
+      font-family: 'Raleway', sans-serif; flex-shrink: 0;
+    }
+    .close-btn:hover { background: var(--border); }
+    .section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 1rem 0 0.5rem; }
+    .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.5rem; }
+    .step { display: flex; gap: 10px; align-items: flex-start; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .step-text { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .prompt-box { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; padding: 0.875rem 1rem; margin-bottom: 10px; }
+    .prompt-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .prompt-text { font-size: 12.5px; color: var(--text-muted); font-style: italic; line-height: 1.6; }
+    .example-box { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; padding: 0.875rem 1rem; margin-bottom: 10px; }
+    .example-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .example-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+    .insight { background: var(--orange-tint); border: 1px solid #f0c090; border-radius: 8px; padding: 0.75rem 1rem; font-size: 12.5px; color: #7a4010; line-height: 1.55; }
+    .insight strong { color: #5a2e08; font-weight: 600; }
+    table.dt { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    table.dt th { background: var(--blue); color: #fff; padding: 6px 8px; text-align: left; font-weight: 600; }
+    table.dt td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    table.dt tr:last-child td { border-bottom: none; }
+    table.dt .ok { color: #1D9E75; font-weight: 600; }
+    table.dt .err { color: #c0392b; font-weight: 600; }
+    table.dt .total-row td { font-weight: 700; color: var(--text); border-top: 2px solid var(--border); }
+    .mail-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.875rem 1rem; font-size: 12.5px; color: var(--text-muted); line-height: 1.65; margin-bottom: 10px; }
+    .mail-header { font-size: 11px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .mail-header span { color: var(--text); font-weight: 600; }
+    .footer { margin-top: 2.5rem; text-align: center; font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>NIMO Company — AI Workshop 2026</h1>
+      <p>Interaktivt overblik · Klik på et kort for detaljer, prompts og eksempler</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg viewBox="0 0 80 56" xmlns="http://www.w3.org/2000/svg" width="52" height="36">
+        <path d="M 38 50 A 24 24 0 0 1 38 2" fill="#202951"/>
+        <path d="M 68 50 A 12 12 0 0 1 68 26" fill="#202951"/>
+        <rect x="40" y="7" width="7" height="32" fill="#FF6D00"/>
+      </svg>
+      <div style="font-size:10px;color:var(--text-muted);font-weight:300;line-height:1.6;">CIU<br>AI Workshop</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active-all" onclick="filterTab('all',this,'active-all')">Alle</button>
+    <button class="tab-btn" onclick="filterTab('exercise',this,'active-exercise')">Øvelseskort</button>
+    <button class="tab-btn" onclick="filterTab('usecase',this,'active-usecase')">Claude Cowork</button>
+    <button class="tab-btn" onclick="filterTab('reference',this,'active-reference')">Reference</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="detail" id="detail"></div>
+
+  <div class="footer">NIMO Company ApS &nbsp;·&nbsp; AI Workshop 2026 &nbsp;·&nbsp; claude.ai</div>
+</div>
+
+<script>
+const C = {
+  cards: [
+    {
+      id:0, type:"exercise", color:"#FF6D00", bg:"#FFF3E8", tc:"#8B3A00",
+      label:"Øvelseskort 0", time:"4 min",
+      title:"Første møde med Claude",
+      desc:"Blød introduktion — lad Claude stille spørgsmål til dit arbejde og find 3 konkrete use cases.",
+      tags:["Onboarding","Kontekst","claude.ai"],
+      steps:["Gå ind på claude.ai","Indsæt startprompt med din jobfunktion (indkøb / salg / admin / logistik)","Svar på Claudes 5 spørgsmål — gerne kort","Bed Claude identificere de 3 mest tidskrævende opgaver"],
+      prompts:[
+        {l:"Startprompt", t:"Jeg arbejder hos NIMO Company med [f.eks. indkøb / salg / administration / logistik]. Stil mig fem spørgsmål om mit arbejde, og fortæl mig derefter tre konkrete ting du ville kunne hjælpe mig med i min hverdag."},
+        {l:"Opfølgning", t:"Hvad er de tre mest tidskrævende opgaver du tror jeg har i mit arbejde? Og hvad ville du konkret gøre for at hjælpe mig med dem?"}
+      ],
+      insight:"Claude husker ikke hvad I talte om sidst — start altid en ny samtale med lidt kontekst. Jo mere du fortæller Claude, jo bedre bliver svarene. Der er ingen forkerte svar."
+    },
+    {
+      id:1, type:"exercise", color:"#FF6D00", bg:"#FFF3E8", tc:"#8B3A00",
+      label:"Øvelseskort 1", time:"8 min",
+      title:"Leverandørmail",
+      desc:"Forstå og besvar forsinkelses-mail fra Fujian Trading — inkl. kinesisk oversættelse — på 3 min vs. 15–20 min manuelt.",
+      tags:["Mail","Kinesisk leverandør","Oversættelse","NM-0184"],
+      steps:["Kopier mailen fra James Chen ind i Claude (tekst nedenfor)","Øvelse 1A: Bed Claude opsummere hvad der sker og hvad du skal handle på","Øvelse 1B: Skriv professionelt svar — bekræft, bed om dokumentation, spørg om NM-0191","Bonus: 'Oversæt svaret til kinesisk'"],
+      mail:{
+        fra:"James Chen <james@fujiantrading.com>",
+        dato:"10. marts 2026, 09:14",
+        emne:"Shipment NM-0184 — Delay Notice / 货物延误通知",
+        body:"Dear NIMO Company,\n\nWe regret to inform you that shipment NM-0184 (bamboo kitchen products, 320 units across 4 SKUs, 2× 20ft FCL) has been held at Ningbo Port for routine customs inspection by the General Administration of Customs of China (GACC). The inspection is expected to conclude by March 25.\n\nAs a result, the new estimated departure date is March 28, 2026, representing a delay of 8 calendar days from the original ETD of March 20.\n\nAll goods are fully packed and comply with the agreed specifications. We will provide an updated Bill of Lading as soon as the vessel departs.\n\nWe sincerely apologize for any inconvenience.\n\nBest regards,\nJames Chen · Export Manager · Fujian Trading Co. Ltd"
+      },
+      prompts:[
+        {l:"1A — Forstå mailen", t:"Jeg arbejder i et dansk trading-firma der importerer nonfood-produkter fra Kina. Her er en mail fra vores leverandør: [indsæt mailen]. Opsummer hvad der sker, hvad jeg konkret skal handle på, og hvad jeg bør svare."},
+        {l:"1B — Skriv svaret", t:"Skriv et professionelt svar på engelsk hvor jeg: 1) bekræfter modtagelse, 2) beder om skriftlig dokumentation for forsinkelsen, og 3) spørger om forsinkelsen påvirker vores næste ordre NM-0191 der er planlagt til afgang 15. april."},
+        {l:"Bonus", t:"Oversæt svaret til kinesisk."}
+      ],
+      insight:"Det der normalt tager 15–20 minutter at formulere og oversætte — tog under 3 minutter. Og kvaliteten er professionel fra første forsøg."
+    },
+    {
+      id:2, type:"exercise", color:"#FF6D00", bg:"#FFF3E8", tc:"#8B3A00",
+      label:"Øvelseskort 2", time:"8 min",
+      title:"Fra prisark til tilbudsbrev",
+      desc:"Beregn dansk UVP med margin på 4 bambus-produkter og generer komplet tilbudsbrev til Netto — klar til afsendelse.",
+      tags:["Prisberegning","UVP","Tilbudsbrev","Artifact","Netto"],
+      steps:["Kopier produkttabellen (4 bambus-produkter, FOB USD) ind i Claude","Øvelse 2A: Bed Claude beregne UVP med 45% margin, kurs 6,90","Øvelse 2B: Bed Claude lave tilbudsbrev på dansk til Netto-indkøbschefen","Bonus: 'Lav en version på engelsk til en tysk kunde fra Hamburg'"],
+      table:{
+        headers:["Produkt","Varenr.","FOB USD/stk","MOQ","Certifikat"],
+        rows:[
+          ["Bambus skærebræt L (40×28 cm)","NM-BK-001","4,20","300 stk","FSC / LFGB"],
+          ["Bambus skærebræt M (30×22 cm)","NM-BK-002","3,10","300 stk","FSC / LFGB"],
+          ["Bambus salatskål sæt (3 stk)","NM-BK-003","6,80","200 stk","FSC / LFGB"],
+          ["Bambus ske-sæt (6 stk, ass.)","NM-BK-004","2,90","500 stk","FSC / LFGB"]
+        ]
+      },
+      outputTable:{
+        label:"Eksempel output — Cowork live demo (kurs 6,94 · told+fragt +14% · avance ×2,8)",
+        headers:["Produkt","FOB DKK","Landing DKK","UVP inkl. moms"],
+        rows:[
+          ["Skærebræt L","29,15 kr","33,23 kr","79,95 kr"],
+          ["Skærebræt M","21,51 kr","24,52 kr","59,95 kr"],
+          ["Salatskål sæt","47,19 kr","53,80 kr","129,95 kr"],
+          ["Ske-sæt 6 stk","20,13 kr","22,95 kr","54,95 kr"]
+        ]
+      },
+      prompts:[
+        {l:"2A — Beregn priser", t:"Her er vores produktark med FOB-priser fra Kina. Beregn en dansk vejledende udsalgspris (UVP) for hvert produkt med 45% bruttomargin. Brug valutakurs USD/DKK = 6,90. Vis udregningen og lav en overskuelig tabel med FOB-pris i USD, indkøbspris i DKK, og UVP i DKK."},
+        {l:"2B — Tilbudsbrevet", t:"Lav nu et kort, professionelt tilbudsbrev på dansk til indkøbschefen hos Netto med de fire produkter, UVP-priserne, og en sætning om at vi kan levere inden uge 14. Brevet skal have NIMO Company som afsender."},
+        {l:"Bonus", t:"Lav en version af brevet på engelsk til en tysk kunde fra Hamburg."}
+      ],
+      insight:"Læg mærke til at Claude genererer brevet i et Artifact-panel til højre — klik 'Copy' og paste direkte ind i Word eller en mail. Ingen omskrivning nødvendig."
+    },
+    {
+      id:3, type:"exercise", color:"#FF6D00", bg:"#FFF3E8", tc:"#8B3A00",
+      label:"Øvelseskort 3", time:"10 min",
+      title:"Fakturakontrol mod samhandelsaftale",
+      desc:"Upload to dokumenter — Claude finder afvigelser linje for linje og skriver kreditnota-anmodning til leverandøren.",
+      tags:["Upload","Dokumentsammenligning","Faktura","Kontraktbrud","NM-BK-003"],
+      steps:["Upload Bilag A (samhandelsaftale) og Bilag B (faktura FT-2026-0312) via 📎 papirclip","Øvelse 3A: Bed Claude sammenligne grundigt — specificer linje, aftalt pris og faktureret pris","Øvelse 3B: Skriv professionel mail til James Chen om korrigeret faktura inden 5 hverdage"],
+      faktura:{
+        rows:[
+          ["Bambus skærebræt L × 500","NM-BK-001","4,20","4,20","0,00","ok"],
+          ["Bambus skærebræt M × 800","NM-BK-002","3,10","3,10","0,00","ok"],
+          ["Bambus salatskål × 300","NM-BK-003","7,40 ⚠","6,80","+0,60","err"],
+          ["Bambus ske-sæt × 1200","NM-BK-004","2,90","2,90","0,00","ok"],
+          ["Fragt FCL 20ft Ningbo→Aarhus","—","1.800,00","1.800,00","0,00","ok"]
+        ]
+      },
+      prompts:[
+        {l:"3A — Sammenlign", t:"Her er vores samhandelsaftale med Fujian Trading og en ny faktura fra dem. Sammenlign de to dokumenter grundigt og find alle steder hvor fakturaen ikke stemmer overens med aftalen. Vær specifik — angiv hvilken linje i fakturaen der afviger, hvad der er aftalt, og hvad der faktureres."},
+        {l:"3B — Opfølgende mail", t:"Skriv en kort og professionel mail på engelsk til James Chen hos Fujian Trading hvor vi påpeger de uoverensstemmelser du fandt, og beder om en korrigeret faktura inden 5 arbejdsdage."}
+      ],
+      insight:"Cowork fandt en enhedspris 8,8% for høj på NM-BK-003 — overfakturering USD 180,00 (DKK 1.249). Kontraktbrud: Klausul 4.1 — 'Enhedspriser er faste i aftaleperioden medmindre skriftlig ændring aftales.' Total fakturabeløb USD 14.480 · Korrekt: USD 14.300."
+    },
+    {
+      id:4, type:"exercise", color:"#FF6D00", bg:"#FFF3E8", tc:"#8B3A00",
+      label:"Øvelseskort 4", time:"10 min",
+      title:"Mødereferat med AI",
+      desc:"iPhone Diktafon → Google Gemini (transskription) → Claude laver referat og handlingsplan på under 30 sekunder.",
+      tags:["Mødereferat","Handlingsplan","iPhone Diktafon","Gemini","EuroNatur"],
+      steps:["Workflow: iPhone Diktafon → gemini.google.com (gratis, dansk) → kopier transskription","Øvelse 4A: Indsæt transskription fra mødet med Pedro Costa (EuroNatur Portugal) og bed Claude lave referat","Øvelse 4B: Bed Claude skrive opfølgningsmail til Pedro på dansk","Bonus: 'Lav en version af referatet på engelsk til Pedro'","Bonus 2: 'Hvilke risici ser du i dette leverandørforhold baseret på mødet?'"],
+      handlingsplan:{
+        headers:["#","Handling","Ansvarlig","Deadline"],
+        rows:[
+          ["1","Pedro sender opdateret prisark","Pedro Costa","12. april (i dag)"],
+          ["2","Pedro fremsender BSCI-certifikat","Pedro Costa","Torsdag 14. april"],
+          ["3","Sofie følger op på Bureau Veritas-attest (udløber sept.)","Sofie Andersen","[afklares]"],
+          ["4","Mark sender intern vurdering + evt. prøveordre-forslag","Mark Nielsen","22. april"]
+        ]
+      },
+      prompts:[
+        {l:"4A — Lav referatet", t:"Her er en transskription fra et møde hos NIMO Company den 12. april 2026. Lav et struktureret mødereferat med: 1) Mødedeltagere, 2) Formål med mødet, 3) Vigtigste beslutninger som bullet points, 4) Handlingsplan — nummereret liste med handling, ansvarlig og deadline. Skriv professionelt dansk. Marker evt. manglende oplysninger med [afklares]."},
+        {l:"4B — Opfølgningsmail", t:"Skriv en kort professionel mail på dansk til Pedro der opsummerer hvad vi aftalte og hvad vi venter fra ham."},
+        {l:"Gyldne regel", t:"Før du udfører denne opgave, stil mig alle de afklarende spørgsmål du har, så vi er 100% alignet med mine mål."}
+      ],
+      insight:"Et mødereferat tager normalt 20–40 minutter at skrive. Claude brugte under 30 sekunder — og fangede alle beslutninger og deadlines præcist. Hvad ville du bruge den tid på i stedet?"
+    },
+    {
+      id:5, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 1", time:"8–12 t → 30–45 min",
+      title:"Leverandøranalyse & Sourcing",
+      desc:"Parallelle agenter researcher Alibaba, Made-in-China og handelskamre og leverer struktureret Excel med 10+ leverandører.",
+      tags:["Agent Teams","Browser-agent","Excel","BSCI","Vietnam"],
+      steps:["Åbn Cowork-fanen i Claude Desktop","Vælg mappe til Excel-arket","Kopiér startprompt og udfyld produktkategori og land/region","Claude stiller afklarende spørgsmål — besvar for bedre resultater","Lad Claude køre — sætter selv parallelle agenter i gang"],
+      prompts:[{l:"Startprompt", t:"Jeg skal finde nye leverandører af [PRODUKTKATEGORI] i [LAND/REGION]. Research minimum 10 leverandører og lav et Excel-ark med: firmanavn, kontaktperson, email, MOQ, prisrange, certifikater (BSCI/ISO), leveringstid, og en vurdering 1-5. Brug gerne parallelle agenter til at researche flere platforme samtidigt (Alibaba, Made-in-China, GlobalSources). Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har, så vi er 100% alignet med mine projektmål."}],
+      example:"Input: \"Find leverandører af bambus-skærebrætter i Vietnam, MOQ under 500 stk, BSCI-certificeret\"\n\nOutput: Excel-ark med 12 leverandører: firmanavn, kontakt, MOQ (200–1000 stk), FOB $1.80–$3.50/stk, BSCI-status, leveringstid 25–45 dage, vurdering 1–5. Top 3 anbefalet med begrundelse."
+    },
+    {
+      id:6, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 2", time:"4–6 t → 15–20 min",
+      title:"Produktkatalog & Salgsmateriale",
+      desc:"Claude bygger professionel PowerPoint-pitch til Coop/Netto med produktfotos, priser, USP'er og konkurrentsammenligning.",
+      tags:["PowerPoint","Pitch deck","USP","Margin","Coop"],
+      steps:["Forbered mappe med produktbilleder og prisark (Excel/CSV)","Vælg mappen i Cowork","Kopiér startprompt og udfyld kundenavn og produktliste","Claude bygger præsentationen og gemmer som .pptx","Åbn filen og juster evt. layout eller tilføj NIMO-logo"],
+      prompts:[{l:"Startprompt", t:"Lav en professionel salgspresentation (PowerPoint) til [KUNDENAVN] med følgende produkter: [LIST PRODUKTER ELLER HENVIS TIL FIL]. Hver slide skal indeholde: produktnavn, produktbillede (hvis tilgængeligt), indkøbspris, anbefalet udsalgspris, margin, og 2-3 USP'er. Tilføj en opsummerende slide med total sortimentsoversigt. Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har."}],
+      example:"Input: \"Lav pitch-deck til Coop med 8 nye køkkenredskaber fra Q2-kollektionen, brug prisarket i mappen\"\n\nOutput: PowerPoint med 10 slides: forside, 8 produktslides (navn, billede, indkøb/UVP/margin, 3 USP'er, konkurrentpris), og opsummerings-slide med sortimentet i tabelformat."
+    },
+    {
+      id:7, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 3", time:"3–4 t → 10–15 min",
+      title:"Import-dokumentation & Compliance",
+      desc:"Claude læser alle PDF'er, validerer mod BSCI, CE, REACH og genererer Excel-tjekliste med grøn/gul/rød status.",
+      tags:["PDF","BSCI","CE","REACH","Compliance"],
+      steps:["Læg alle importdokumenter (PDF) i én mappe","Vælg mappen i Cowork","Kopiér startprompt og udfyld ordrenummer","Claude læser alle PDF'er og opretter compliance-oversigt i Excel","Gennemgå og følg op på eventuelle mangler"],
+      prompts:[{l:"Startprompt", t:"I mappen ligger importdokumenter for [ORDRENUMMER]. Gennemgå alle PDF'er og lav en compliance-tjekliste i Excel med: dokumentnavn, dokumenttype (BSCI/CE/testrapport/toldpapir), status (OK/mangler/udløbet), udløbsdato, og eventuelle bemærkninger. Flag alle mangler med rød. Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har."}],
+      example:"Input: \"Tjek importdokumenter for ordre NM-2026-0184 (bambus-køkkenredskaber fra Fujian Trading)\"\n\nOutput: 12 dokumenter scannet. 9 OK (grøn), 2 advarsler (gul: BSCI-audit udløber om 45 dage, CE-certifikat mangler underskrift), 1 mangler (rød: REACH-testrapport ikke vedlagt). Anbefaling: kontakt leverandør."
+    },
+    {
+      id:8, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 4", time:"1–2 dage → 30–60 min",
+      title:"Prisberegning & Margenanalyse",
+      desc:"Claude bygger dynamiske Excel-modeller med FOB→landed cost, told (HS-koder), valutakurser og scenarie-fane.",
+      tags:["Excel","Landed cost","Told","HS-kode","Scenarie"],
+      steps:["Forbered fil med produkter og FOB-priser","Vælg mappen i Cowork","Kopiér startprompt og udfyld valuta, fragt og detaljer","Claude opretter Excel med formler, betinget formatering og scenarie-ark","Juster evt. toldsatser og fragtpriser i arket"],
+      prompts:[{l:"Startprompt", t:"Lav et prisberegningsark (Excel) for følgende produkter: [HENVIS TIL FIL ELLER LIST PRODUKTER]. Beregn landed cost med: FOB-pris i [VALUTA], fragtpris til [BELØB] pr. CBM, told baseret på HS-koder, og nuværende valutakurs. Beregn margin ved UVP på [X] kr. Tilføj scenarie-fane med +/- 10% kurssvingning. Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har."}],
+      example:"Input: \"Beregn landed cost på 500 stk. bambus-skærebrætter, FOB $4.20/stk, 0.8 CBM, HS-kode 4419.12\"\n\nOutput: Excel med landed cost 33,23 kr/stk inkl. fragt, told (0%), håndtering. Margin 42% ved UVP 79,95 kr. Scenarie-ark viser margin 37–47% ved USD/DKK +/- 10%."
+    },
+    {
+      id:9, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 7", time:"1–2 t dagligt → 15–20 min",
+      title:"Email-håndtering & Leverandørkorrespondance",
+      desc:"Claude kategoriserer 30+ daglige leverandørmails og forbereder udkast på engelsk + kinesisk. Sender aldrig uden godkendelse.",
+      tags:["Gmail connector","Oversættelse","Kinesisk","Svarudkast","Kategorisering"],
+      steps:["Tilslut Gmail-connector i Cowork (første gang: klik 'Connectors')","Kopiér startprompt og angiv leverandør eller tidsperiode","Claude læser emails, kategoriserer og opsummerer","Gennemgå svarudkastene og godkend før afsendelse","Claude sender ALDRIG emails uden din godkendelse"],
+      prompts:[{l:"Startprompt", t:"Gennemgå mine seneste emails fra [LEVERANDØRNAVN ELLER TIDSPERIODE]. Kategorisér dem i: ordrebekræftelser, prisforespørgsler, forsinkelser/problemer, og andet. Lav en opsummering og forbered svarudkast på engelsk (og kinesisk hvis relevant). Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har."}],
+      example:"Input: \"Gennemgå emails fra Fujian Trading og Ningbo Homeware de seneste 7 dage\"\n\nOutput: 14 emails. Ordrebekræftelser (3): NM-0184 bekræftet, NM-0191 dato ændret. Prisforespørgsler (2): ny silikone-serie $1.40/stk. Forsinkelser (1): NM-0177 forsinket 8 dage. Svarudkast klar på engelsk + kinesisk."
+    },
+    {
+      id:10, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 10", time:"Setup 30 min → spar 30–60 min/dag",
+      title:"Automatiserede Shortcuts & Workflows",
+      desc:"'Morgen-briefing'-shortcut kører kl. 08:00: emails fra Asien, valutakurser og ventende leverancer → PDF på 1 side.",
+      tags:["Shortcuts","Automation","Tidsplan","Morgen-briefing"],
+      steps:["Tænk over hvilke gentagne opgaver du bruger mest tid på","Kopiér startprompt og beskriv trinene i workflowet","Claude opretter shortcuttet i Cowork","Test shortcuttet manuelt først","Aktivér tidsplan for automatisk kørsel"],
+      prompts:[{l:"Startprompt", t:"Opret et shortcut kaldet \"[SHORTCUT-NAVN]\" der udfører følgende trin automatisk: [BESKRIV TRIN 1, 2, 3...]. Det skal køre [DAGLIGT/UGENTLIGT] kl. [TIDSPUNKT] og gemme output som [FORMAT] i min mappe. Før du udfører denne opgave, så stil mig alle de afklarende spørgsmål du har."}],
+      example:"Input: \"Opret 'NIMO Morgen-briefing' der kører kl. 08:00 dagligt: opsummer emails fra Asien, vis USD/DKK kurs, og list ventende leverancer\"\n\nOutput: Shortcut oprettet og testet. Kører automatisk kl. 08:00. 1-sides PDF: Email-opsummering (4 nye emails i nat), Valutakurs (USD/DKK 6.92 stabil), Leverancer (2 sendinger ETA uge 8)."
+    },
+    {
+      id:11, type:"usecase", color:"#202951", bg:"#E8EBF3", tc:"#202951",
+      label:"Cowork — UC 11", time:"Halverer kommunikations-rundgange",
+      title:"Sælger → Marketing Workflow",
+      desc:"Sælger kører shortcut → Claude guider igennem alle felter → genererer marketing-brief (Word) + billedbestillings-ark (Excel) til delt mappe.",
+      tags:["Salg","Marketing","Word","Excel","Produktlancering","Netto"],
+      steps:["Sælgeren åbner Cowork og kører 'Produktlancering'-shortcuttet","Claude stiller spørgsmål ét ad gangen — sælgeren behøver kun svare","Claude validerer at ALLE felter er udfyldt (afviser ufuldstændige svar)","Når komplet: Claude genererer marketing-brief (Word) + billedark (Excel)","Filerne gemmes i delt mappe som marketing har adgang til med det samme"],
+      prompts:[{l:"Startprompt", t:"Kør produktlancerings-workflowet for følgende nye produkter til [KUNDENAVN]: [LIST PRODUKTER]. Guid mig igennem alle felter ét ad gangen: produktnavn, EAN, kategori, målgruppe, prisniveau, USP'er (minimum 3), konkurrentprodukter, ønsket kampagneperiode, og særlige krav til billeder/emballage. Når alle felter er udfyldt, generer: (1) Komplet marketing-brief som Word-dokument, (2) Billedbestillings-ark i Excel, (3) Produkttekster til web/katalog. Valider at intet felt er tomt."}],
+      example:"Input: \"Kør produktlancering for 3 nye bambus-produkter til Netto\"\n\nOutput: Claude guider igennem 9 felter pr. produkt. Output: (1) Marketing-brief (Word, 6 sider) med målgruppe 25–45 år, kampagneperiode uge 12–14. (2) Billedbestillings-ark: 3 produkter × 4 billedtyper = 12 specifikationer. (3) Produkttekster til web og katalog."
+    },
+    {
+      id:12, type:"reference", color:"#1D9E75", bg:"#E1F5EE", tc:"#0a4a35",
+      label:"Fraser Guide", time:"Reference",
+      title:"Fraser til Claude — daglig brug",
+      desc:"Konkrete sætninger kategoriseret efter opgavetype: dokumenter, mails, beregninger, møder.",
+      tags:["Prompts","Reference","Daglig brug","Copy-paste"],
+      steps:["Sæt altid kontekst: 'Jeg arbejder hos NIMO Company...'","Dokumenter: sammenlign, opsummer, uddrag tabeldata fra PDF/Excel/Word","Mails: forstå fremmedsprog, skriv svar, oversæt til kinesisk","Beregninger: UVP, landed cost, scenarie-analyse (+/-10% kurs)","Møder: referat med handlingsplan, uddrag kun handlinger, opfølgningsmail"],
+      prompts:[
+        {l:"Den gyldne regel", t:"Før du udfører denne opgave, stil mig alle de afklarende spørgsmål du har, så vi er 100% alignet med mine mål."},
+        {l:"Sæt kontekst", t:"Jeg arbejder hos NIMO Company — vi importerer nonfood-produkter fra Asien til danske supermarkeder. [beskriv opgaven]"},
+        {l:"Sammenlign dokumenter", t:"Her er vores samhandelsaftale og en ny faktura. Find alle steder hvor fakturaen afviger fra aftalen — vær specifik om linje og beløb."},
+        {l:"Opsummer dokument", t:"Lav en kort opsummering af dette dokument på maks. 5 bullet points. Fremhæv de vigtigste beslutninger og deadlines."},
+        {l:"Landed cost", t:"Beregn landed cost pr. styk for denne sending: FOB [pris], fragt [kr/CBM], [CBM] CBM, told [%]. Vis udregningen trin for trin."},
+        {l:"Scenarie-analyse", t:"Hvad sker der med min margin hvis USD/DKK-kursen stiger 10%? Og hvis fragtprisen stiger 15%?"},
+        {l:"Oversæt mail", t:"Oversæt denne mail og opsummer hvad afsenderen vil have, hvad der kræver handling fra vores side, og hvad jeg bør svare."},
+        {l:"Mødereferat", t:"Her er transskription fra et møde. Lav referat med: deltagere, beslutninger og handlingsplan (handling / ansvarlig / deadline)."}
+      ],
+      insight:"Gem de prompts der virker godt — de kan genbruges igen og igen. Du kan uploade op til ca. 20 PDF- eller Excel-filer på én gang i claude.ai. Hvis Claude tager fejl, sig det direkte — den retter sig uden at blive stødt."
+    },
+    {
+      id:13, type:"reference", color:"#1D9E75", bg:"#E1F5EE", tc:"#0a4a35",
+      label:"Cowork Implementering", time:"Reference · ROI < 1 uge",
+      title:"Estimeret tidsbesparelse — Alle use cases",
+      desc:"Samlet potentiale ved fuld Cowork-implementering: 28–50 timer sparet pr. uge.",
+      tags:["ROI","Tidsbesparelse","3 faser","Implementering"],
+      steps:[
+        "Fase 1 (Uge 1–2): Opsæt Claude Desktop + Gmail-connector, test prisberegning og produktkatalog",
+        "Fase 2 (Uge 3–6): Compliance-tjek, konkurrentovervågning, salg→marketing workflow, ugentlig rapport",
+        "Fase 3 (Uge 7–12): Shortcuts til tilbagevendende opgaver, Agent Teams til sourcing, teamtræning"
+      ],
+      savingsTable:{
+        headers:["Område","Timer/uge (før)","Timer/uge (efter)"],
+        rows:[
+          ["Leverandør-research & sourcing","4–6 t","0,5–1 t"],
+          ["Salgsmateriale & præsentationer","3–5 t","0,5 t"],
+          ["Import-compliance & dokumentation","3–4 t","0,5 t"],
+          ["Prisberegning & margenanalyse","4–8 t","1–2 t"],
+          ["Konkurrentovervågning","5–8 t","0,5 t"],
+          ["Intern rapportering","2–3 t","0,5 t"],
+          ["Email-håndtering","5–10 t","1–2 t"],
+          ["Produktudvikling & research","3–5 t","1 t"],
+          ["Salg → Marketing workflow","4–6 t","0,5–1 t"],
+          ["TOTAL (estimeret)","35–59 t","7–9,5 t"]
+        ]
+      },
+      insight:"Med en Claude Pro-plan ($20/md) eller Max-plan ($100/md) er ROI opnået inden for den første uge. Potentiel tidsbesparelse: 28–50 timer pr. uge."
+    }
+  ]
+};
+
+let activeId = null, activeFilter = 'all';
+
+function filterTab(type, btn, cls) {
+  activeFilter = type; activeId = null;
+  document.getElementById('detail').className = 'detail';
+  document.getElementById('detail').innerHTML = '';
+  document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+  btn.className = 'tab-btn ' + cls;
+  render();
+}
+
+function render() {
+  document.getElementById('grid').innerHTML = C.cards.map(c => {
+    const hidden = activeFilter !== 'all' && c.type !== activeFilter ? ' hidden' : '';
+    return `<div class="card${hidden}${activeId===c.id?' active':''}"
+      style="border-left-color:${activeId===c.id?c.color:'transparent'};"
+      onclick="toggle(${c.id})">
+      <div class="card-top">
+        <span class="card-label" style="background:${c.bg};color:${c.tc};">${c.label}</span>
+        <span class="card-time">${c.time}</span>
+      </div>
+      <h2>${c.title}</h2><p>${c.desc}</p>
+      <div class="tag-row">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id) {
+  const detail = document.getElementById('detail');
+  if (activeId === id) {
+    activeId = null; detail.className = 'detail'; detail.innerHTML = '';
+  } else {
+    activeId = id; detail.className = 'detail show';
+    detail.innerHTML = buildDetail(C.cards[id]);
+    setTimeout(()=>detail.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  }
+  render();
+}
+
+function buildDetail(c) {
+  let h = `<div class="detail-header"><h3 style="color:${c.color}">${c.title}</h3><button class="close-btn" onclick="toggle(${c.id})">Luk ✕</button></div>`;
+
+  if (c.steps) {
+    h += `<div class="section-label">Sådan gør du</div><div class="steps">`;
+    c.steps.forEach((s,i) => h += `<div class="step"><div class="step-num" style="background:${c.bg};color:${c.tc};">${i+1}</div><div class="step-text">${s}</div></div>`);
+    h += `</div>`;
+  }
+  if (c.mail) {
+    h += `<div class="section-label">Input — Leverandørmail (kopier ind i Claude)</div>
+    <div class="mail-block">
+      <div class="mail-header">Fra: <span>${c.mail.fra}</span> &nbsp;·&nbsp; Dato: <span>${c.mail.dato}</span><br>Emne: <span>${c.mail.emne}</span></div>
+      <div>${c.mail.body.replace(/\n/g,'<br>')}</div>
+    </div>`;
+  }
+  if (c.table) {
+    h += `<div class="section-label">Input — Prisark (kopier ind i Claude)</div>
+    <table class="dt"><thead><tr>${c.table.headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+    ${c.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  if (c.outputTable) {
+    h += `<div class="section-label">${c.outputTable.label}</div>
+    <table class="dt"><thead><tr>${c.outputTable.headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+    ${c.outputTable.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  if (c.faktura) {
+    h += `<div class="section-label">Fakturakontrol — linje for linje (Faktura FT-2026-0312)</div>
+    <table class="dt"><thead><tr><th>Varelinje</th><th>Varenr.</th><th>Faktura USD</th><th>Aftalt USD</th><th>Diff.</th><th>Status</th></tr></thead><tbody>
+    ${c.faktura.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[5]}">${r[2]}</td><td>${r[3]}</td><td class="${r[5]}">${r[4]}</td><td class="${r[5]}">${r[5]==='ok'?'✓ OK':'⚠ FEJL'}</td></tr>`).join('')}</tbody></table>`;
+  }
+  if (c.handlingsplan) {
+    h += `<div class="section-label">Eksempel output — Handlingsplan fra Pedro Costa-mødet</div>
+    <table class="dt"><thead><tr>${c.handlingsplan.headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+    ${c.handlingsplan.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  if (c.savingsTable) {
+    h += `<div class="section-label">Estimeret tidsbesparelse pr. uge</div>
+    <table class="dt"><thead><tr>${c.savingsTable.headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+    ${c.savingsTable.rows.map((r,i)=>`<tr class="${i===c.savingsTable.rows.length-1?'total-row':''}">${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  if (c.prompts) c.prompts.forEach(p => h += `<div class="prompt-box"><div class="prompt-label">${p.l}</div><div class="prompt-text">${p.t}</div></div>`);
+  if (c.example) {
+    const parts = c.example.split('\n\n');
+    h += `<div class="example-box"><div class="example-label">Konkret eksempel</div><div class="example-text">${parts.map(p=>`<div style="margin-bottom:6px">${p}</div>`).join('')}</div></div>`;
+  }
+  if (c.insight) h += `<div class="insight"><strong>Stop op og tænk:</strong> ${c.insight}</div>`;
+  return h;
+}
+
+render();
+</script>
+</body>
+</html>
